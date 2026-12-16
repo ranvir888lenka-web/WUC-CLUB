@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101113">
+  <meta name="description" content="Meet the Warriors United Club players and explore the club matchday archive.">
+  <title>Warriors United Club</title>
+  <script>document.documentElement.classList.add('js');</script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f5f3ed;
+      --muted: #a7a7a5;
+      --gold: #e6b85c;
+      --cyan: #72d8ec;
+      --bg: #101113;
+      --panel: #1a1c20;
+      --line: rgba(255,255,255,.12);
+      --max: 1180px;
+      --header-h: 76px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: calc(var(--header-h) + 14px); }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    body::before { content: ""; position: fixed; z-index: -1; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 92% 24%, rgba(75,146,165,.07), transparent 36%), radial-gradient(ellipse at 4% 68%, rgba(230,184,92,.045), transparent 35%); }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .wrap { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
+    .topbar { height: var(--header-h); position: sticky; top: 0; z-index: 20; display: flex; align-items: center; border-bottom: 1px solid var(--line); background: rgba(16,17,19,.72); backdrop-filter: blur(18px) saturate(130%); -webkit-backdrop-filter: blur(18px) saturate(130%); }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; font-size: 12px; font-weight: 900; letter-spacing: .12em; white-space: nowrap; }
+    .brand img { width: 40px; height: 40px; object-fit: cover; border: 1px solid rgba(230,184,92,.5); border-radius: 50%; box-shadow: 0 0 22px rgba(230,184,92,.09); }
+    .navlinks { display: flex; align-items: center; gap: 27px; color: #cbc9c2; font-size: 12px; }
+    .navlinks a { transition: color .2s ease; }
+    .navlinks a:hover, .navlinks a.active { color: var(--gold); }
+    .navlinks .nav-cta { color: var(--gold); font-weight: 800; }
+    .scroll-progress { position: absolute; height: 2px; left: 0; bottom: -1px; width: 0%; background: linear-gradient(90deg,var(--gold),var(--cyan)); box-shadow: 0 0 12px rgba(114,216,236,.55); }
+    .edge-blur { position: fixed; z-index: 18; left: 0; right: 0; pointer-events: none; backdrop-filter: blur(13px); -webkit-backdrop-filter: blur(13px); transition: opacity .35s ease; opacity: 0; }
+    .edge-blur.top { top: 0; height: 28px; mask-image: linear-gradient(to bottom,#000,transparent); background: rgba(17,18,20,.2); }
+    .edge-blur.bottom { bottom: 0; height: 54px; mask-image: linear-gradient(to top,#000,transparent); background: rgba(17,18,20,.24); }
+    body.is-scrolling .edge-blur { opacity: .75; }
+    .hero { min-height: 570px; display: grid; align-items: center; overflow: hidden; position: relative; border-bottom: 1px solid var(--line); background: radial-gradient(ellipse at 75% 45%, rgba(230,184,92,.1), transparent 32%), linear-gradient(112deg,#101113 42%,#17191b 100%); }
+    .hero::before { content: ""; position: absolute; width: 52vw; height: 52vw; right: -18vw; top: -22vw; border: 1px solid rgba(114,216,236,.09); border-radius: 50%; box-shadow: 0 0 0 50px rgba(114,216,236,.018), 0 0 0 100px rgba(114,216,236,.012); }
+    .hero::after { content: "WUC"; position: absolute; right: max(-26px,calc((100vw - var(--max))/2 - 28px)); bottom: -125px; color: rgba(255,255,255,.025); font-size: clamp(250px,37vw,500px); font-weight: 950; letter-spacing: -.12em; line-height: 1; pointer-events: none; }
+    .hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: center; position: relative; z-index: 1; padding-block: 74px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 10px; color: var(--gold); font-size: 10px; font-weight: 850; letter-spacing: .21em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 27px; height: 1px; background: currentColor; box-shadow: 0 0 9px currentColor; }
+    h1 { max-width: 660px; margin: 19px 0 18px; font-size: clamp(48px,7vw,82px); line-height: .96; letter-spacing: -.06em; text-transform: uppercase; }
+    h1 span { color: var(--gold); text-shadow: 0 0 28px rgba(230,184,92,.22); }
+    .hero-copy { max-width: 510px; margin: 0; color: #b8b7b1; font-size: 15px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .button { min-height: 47px; padding: 0 19px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid transparent; border-radius: 4px; font-size: 12px; font-weight: 850; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+    .button:hover { transform: translateY(-2px); }
+    .button-primary { color: #161513; background: var(--gold); box-shadow: 0 5px 25px rgba(230,184,92,.13); }
+    .button-primary:hover { box-shadow: 0 7px 32px rgba(230,184,92,.3); }
+    .button-quiet { border-color: rgba(255,255,255,.2); color: var(--ink); background: rgba(255,255,255,.02); }
+    .crest-wrap { display: grid; place-items: center; position: relative; }
+    .crest-ring { width: min(340px,72vw); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; border: 1px solid rgba(230,184,92,.48); box-shadow: 0 0 0 13px rgba(230,184,92,.035),0 0 72px rgba(230,184,92,.09); position: relative; animation: crest-float 6s ease-in-out infinite; }
+    .crest-ring::before,.crest-ring::after { content: ""; position: absolute; inset: 13px; border: 1px solid rgba(255,255,255,.11); border-radius: 50%; }
+    .crest-ring::after { inset: -27px; border-style: dashed; opacity: .5; animation: orbit 45s linear infinite; }
+    .crest-ring img { width: 69%; height: 69%; object-fit: cover; border-radius: 50%; position: relative; z-index: 1; box-shadow: 0 16px 55px rgba(0,0,0,.5); }
+    .crest-caption { position: absolute; bottom: -38px; color: #aaa9a3; font-size: 9px; letter-spacing: .2em; text-transform: uppercase; }
+    .intro { padding: 82px 0 86px; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 28px; margin-bottom: 30px; }
+    .section-head h2,.section-title h2 { margin: 11px 0 0; font-size: clamp(30px,4vw,45px); line-height: 1.05; letter-spacing: -.045em; }
+    .section-head p { max-width: 445px; margin: 0; color: var(--muted); font-size: 13px; }
+    .about-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 52px; align-items: stretch; }
+    .about-copy { max-width: 640px; color: #c2c1bb; font-size: 14px; }
+    .about-copy p { margin: 0 0 15px; }
+    .values { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
+    .value { min-height: 96px; padding: 18px 20px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: linear-gradient(145deg,rgba(255,255,255,.02),transparent); }
+    .value strong { display: block; color: var(--gold); font-size: 10px; letter-spacing: .15em; text-transform: uppercase; }
+    .value span { display: block; margin-top: 7px; color: #b1b0aa; font-size: 11px; }
+    .teams { padding: 80px 0 82px; overflow: hidden; background: linear-gradient(180deg,#141619,#17191b 48%,#131517); border-block: 1px solid var(--line); position: relative; }
+    .teams::before { content: ""; position: absolute; top: 8%; left: -12%; width: 360px; height: 360px; border: 1px solid rgba(114,216,236,.08); border-radius: 50%; box-shadow: 0 0 0 38px rgba(114,216,236,.018),0 0 70px rgba(114,216,236,.04); pointer-events: none; }
+    .teams .wrap { position: relative; z-index: 1; }
+    .slider-controls { display: flex; gap: 9px; flex-shrink: 0; }
+    .arrow { width: 43px; height: 43px; border: 1px solid rgba(255,255,255,.2); color: var(--ink); background: rgba(15,17,18,.45); cursor: pointer; border-radius: 50%; display: grid; place-items: center; font-size: 19px; transition: .2s; }
+    .arrow:hover { color: var(--cyan); border-color: var(--cyan); box-shadow: 0 0 20px rgba(114,216,236,.16); }
+    .team-track { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 48px)/3); gap: 24px; overflow-x: auto; scroll-snap-type: x proximity; scroll-behavior: smooth; scrollbar-width: none; padding: 8px 2px 18px; perspective: 900px; cursor: grab; }
+    .team-track::-webkit-scrollbar { display: none; }
+    .team-track.is-dragging { cursor: grabbing; scroll-snap-type: none; user-select: none; }
+    .team-card { min-height: 262px; padding: 23px; scroll-snap-align: start; position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,.12); background: linear-gradient(145deg,rgba(36,40,44,.98),rgba(21,23,25,.98)); transform-style: preserve-3d; transition: border-color .25s ease, box-shadow .25s ease, transform .18s ease; }
+    .team-card::before { content: ""; position: absolute; width: 210px; height: 210px; right: -115px; top: -105px; border: 1px solid rgba(114,216,236,.18); border-radius: 50%; box-shadow: 0 0 0 18px rgba(114,216,236,.025),0 0 0 38px rgba(114,216,236,.018); transition: transform .45s ease; }
+    .team-card::after { content: attr(data-number); position: absolute; right: 1px; bottom: -48px; color: rgba(255,255,255,.035); font-size: 185px; line-height: 1; font-weight: 950; letter-spacing: -.1em; pointer-events: none; }
+    .team-card:hover { border-color: rgba(114,216,236,.48); box-shadow: 0 17px 45px rgba(0,0,0,.26),0 0 28px rgba(114,216,236,.07); }
+    .team-card:hover::before { transform: scale(1.15) rotate(18deg); }
+    .team-card-top { display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 1; }
+    .team-mark { width: 41px; height: 41px; display: grid; place-items: center; border: 1px solid rgba(230,184,92,.6); border-radius: 50%; color: var(--gold); font-size: 10px; font-weight: 950; box-shadow: inset 0 0 15px rgba(230,184,92,.05); }
+    .team-tag { color: #9e9f9d; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; }
+    .team-card h3 { margin: 41px 0 7px; font-size: 23px; letter-spacing: -.035em; position: relative; z-index: 1; }
+    .team-card p { max-width: 240px; margin: 0; color: #aaa9a3; font-size: 11px; position: relative; z-index: 1; }
+    .team-card .team-index { display: inline-flex; margin-top: 18px; position: relative; z-index: 1; color: var(--cyan); font-size: 9px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+    .player-track { grid-auto-columns: calc((100% - 72px)/4); scroll-behavior: smooth; overscroll-behavior-inline: contain; }
+    .player-card { min-height: 356px; height: 356px; padding: 0; display: block; text-align: left; color: var(--ink); background: #17191b; opacity: .82; transform: scale(.975); transition: opacity .24s ease,transform .32s cubic-bezier(.2,.75,.25,1),border-color .24s ease; }
+    .player-card.is-current { opacity: 1; transform: scale(1); border-color: rgba(114,216,236,.48); }
+    .player-card .player-portrait { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; background: #08090a; transition: filter .35s ease; }
+    .player-card:hover .player-portrait { filter: saturate(1.08) brightness(1.08); }
+    .player-card::after { content: none; }
+    .player-card .player-shade { position: absolute; z-index: 1; inset: 0; background: linear-gradient(180deg,rgba(5,7,8,.57),transparent 34%,rgba(5,7,8,.12) 47%,rgba(5,7,8,.94) 100%); }
+    .player-card .team-card-top { position: absolute; z-index: 2; top: 15px; left: 15px; right: 15px; }
+    .player-card .team-card-top .team-tag { padding: 7px 9px; border: 1px solid rgba(255,255,255,.15); background: rgba(9,11,13,.48); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    .player-card .player-meta { position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 12px; display: grid; gap: 4px; padding: 13px 14px; border: 1px solid rgba(255,255,255,.18); background: rgba(9,11,13,.48); backdrop-filter: blur(16px) saturate(130%); -webkit-backdrop-filter: blur(16px) saturate(130%); }
+    .player-card .player-meta strong { font-size: 19px; letter-spacing: -.035em; line-height: 1.15; }
+    .player-card .player-meta small { color: #d0d0cc; font-size: 10px; }
+    .player-card .player-open { margin-top: 8px; color: var(--cyan); font-size: 8px; font-weight: 900; letter-spacing: .15em; }
+    .slider-footer { display: flex; justify-content: space-between; align-items: center; gap: 18px; color: #898b8b; font-size: 10px; }
+    .team-dots { display: flex; justify-content: center; gap: 7px; }
+    .team-dot { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 9px; background: #55595b; cursor: pointer; transition: width .25s,background .25s,box-shadow .25s; }
+    .team-dot[aria-current="true"] { width: 24px; background: var(--cyan); box-shadow: 0 0 10px rgba(114,216,236,.4); }
+    .matches { padding: 84px 0 92px; background: radial-gradient(ellipse at 88% 32%,rgba(230,184,92,.07),transparent 34%),#101113; border-top: 1px solid var(--line); }
+    .match-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 23px; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter { padding: 9px 14px; border: 1px solid var(--line); border-radius: 99px; color: #c8c7c1; background: rgba(255,255,255,.02); font-size: 10px; cursor: pointer; transition: .2s; }
+    .filter:hover { border-color: rgba(114,216,236,.4); }
+    .filter[aria-pressed="true"] { color: #151719; border-color: var(--cyan); background: var(--cyan); font-weight: 850; }
+    .match-count { color: #929391; font-size: 10px; white-space: nowrap; }
+    .match-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+    .match-card { min-width: 0; padding: 21px; text-align: left; color: var(--ink); border: 1px solid rgba(255,255,255,.12); background: linear-gradient(145deg,#202225,#17191b); cursor: pointer; position: relative; overflow: hidden; transition: transform .22s ease,border-color .22s ease,box-shadow .22s ease; }
+    .match-card::after { content: ""; position: absolute; width: 140px; height: 140px; right: -80px; bottom: -100px; border: 1px solid rgba(230,184,92,.16); border-radius: 50%; box-shadow: 0 0 0 16px rgba(230,184,92,.02); pointer-events: none; }
+    .match-card:hover,.match-card:focus-visible { transform: translateY(-3px); border-color: rgba(230,184,92,.58); box-shadow: 0 15px 35px rgba(0,0,0,.23); outline: none; }
+    .card-top,.match-foots { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .match-kind { color: var(--gold); font-size: 9px; font-weight: 900; letter-spacing: .15em; text-transform: uppercase; }
+    .result-state { color: #999b9a; font-size: 9px; }
+    .match-versus { display: grid; grid-template-columns: 1fr auto 1fr; gap: 13px; align-items: center; margin: 25px 0 22px; }
+    .match-versus strong { font-size: clamp(17px,2.5vw,23px); line-height: 1.15; letter-spacing: -.04em; }
+    .match-versus strong:last-child { text-align: right; }
+    .versus { color: var(--cyan); font-size: 9px; font-weight: 950; letter-spacing: .14em; }
+    .match-foots { padding-top: 13px; border-top: 1px solid var(--line); color: #999b9a; font-size: 10px; }
+    .open-label { color: var(--cyan); font-weight: 850; }
+    .data-hint { margin: 20px 0 0; padding: 13px 16px; border-left: 2px solid var(--gold); color: #aaa9a3; background: rgba(255,255,255,.025); font-size: 10px; }
+    footer { padding: 20px 0; border-top: 1px solid var(--line); color: #8d8c86; font-size: 10px; background: #101113; }
+    .footer-inner { display: flex; justify-content: space-between; gap: 16px; }
+    .footer-inner a { color: var(--gold); }
+    .match-dialog { width: min(940px,calc(100% - 24px)); max-width: 940px; max-height: min(92dvh,900px); padding: 0; overflow: hidden; color: var(--ink); background: #111315; border: 1px solid rgba(230,184,92,.35); box-shadow: 0 28px 100px rgba(0,0,0,.72),0 0 55px rgba(114,216,236,.07); transform-origin: center 52%; transform-style: preserve-3d; }
+    .match-dialog[open] { animation: dialog-enter .42s cubic-bezier(.2,.82,.25,1) both; }
+    .match-dialog.is-closing { animation: dialog-exit .24s cubic-bezier(.55,.05,.8,.3) both; pointer-events: none; }
+    .match-dialog::backdrop { background: rgba(5,7,9,.76); backdrop-filter: blur(9px); -webkit-backdrop-filter: blur(9px); animation: backdrop-enter .22s ease-out both; }
+    .match-dialog.is-closing::backdrop { animation: backdrop-exit .2s ease-in both; }
+    .player-photo-frame { min-height: 260px; height: auto; margin: 0 34px 28px; padding: 12px; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--line); background: radial-gradient(ellipse at center,rgba(114,216,236,.08),transparent 54%),#090a0b; }
+    .player-photo-frame img { display: block; width: auto; height: auto; max-width: 100%; max-height: min(72vh,700px); object-fit: contain; }
+    .roster-count { color: #8f9292; font-size: 9px; letter-spacing: .15em; text-transform: uppercase; }
+    .profile-detail-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(145px,1fr)); gap: 9px; }
+    .profile-detail { min-height: 66px; padding: 11px 12px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.03); }
+    .profile-detail span { display: block; color: #999b9a; font-size: 8px; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
+    .profile-detail strong { display: block; margin-top: 4px; font-size: 14px; }
+    .player-bio { margin: 14px 0 0; color: #b8b7b1; font-size: 11px; }
+    #playerDialog { isolation: isolate; border-color: rgba(114,216,236,.48); background: #101315; }
+    #playerDialog::backdrop { background: rgba(4,7,9,.72); backdrop-filter: blur(9px) saturate(115%); -webkit-backdrop-filter: blur(9px) saturate(115%); }
+    .player-dialog-content { display: grid; grid-template-columns: minmax(220px,.88fr) minmax(0,1.12fr); max-height: calc(min(92dvh,900px) - 65px); overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #45494a #17191b; background: linear-gradient(135deg,rgba(22,27,30,.94),rgba(12,14,16,.97)); }
+    .player-dialog-content .player-photo-frame { position: sticky; top: 0; align-self: start; height: calc(min(92dvh,900px) - 65px); min-height: 300px; margin: 0; padding: 22px; border: 0; border-right: 1px solid rgba(114,216,236,.24); box-shadow: inset 0 0 90px rgba(114,216,236,.07); background: radial-gradient(ellipse at 48% 44%,rgba(114,216,236,.14),transparent 52%),radial-gradient(ellipse at 85% 85%,rgba(230,184,92,.1),transparent 42%),#090b0d; }
+    .player-dialog-content .player-photo-frame img { max-height: 100%; }
+    .player-info-panel { min-height: 100%; position: relative; overflow: hidden; padding: 8px 11px 20px; background: rgba(19,22,24,.58); backdrop-filter: blur(13px) saturate(120%); -webkit-backdrop-filter: blur(13px) saturate(120%); }
+    .player-info-panel::before { content: ""; position: absolute; top: 13%; right: 8%; width: 160px; height: 160px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle,rgba(230,184,92,.14),transparent 70%); filter: blur(14px); }
+    .player-info-panel .story-hero { position: relative; padding: 35px 18px 20px; background: linear-gradient(135deg,rgba(114,216,236,.06),rgba(230,184,92,.035),transparent 70%); }
+    .player-info-panel .story-section { position: relative; padding: 12px 18px 20px; }
+    @keyframes dialog-enter { 0% { opacity:0; transform:perspective(1100px) translate3d(0,26px,-55px) rotateX(5deg) scale(.96); } 72% { opacity:1; transform:perspective(1100px) translate3d(0,-2px,0) rotateX(-.4deg) scale(1.004); } 100% { opacity:1; transform:perspective(1100px) translate3d(0,0,0) rotateX(0) scale(1); } }
+    @keyframes dialog-exit { from { opacity:1; transform:perspective(1100px) translate3d(0,0,0) rotateX(0) scale(1); } to { opacity:0; transform:perspective(1100px) translate3d(0,15px,-35px) rotateX(-3deg) scale(.975); } }
+    @keyframes backdrop-enter { from { opacity:0; } to { opacity:1; } }
+    @keyframes backdrop-exit { from { opacity:1; } to { opacity:0; } }
+    .dialog-top { position: sticky; top: 0; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 18px; padding: 14px 20px; background: rgba(17,19,21,.86); backdrop-filter: blur(18px); border-bottom: 1px solid var(--line); }
+    .dialog-brand { font-size: 9px; color: var(--gold); font-weight: 900; letter-spacing: .17em; text-transform: uppercase; }
+    .dialog-close { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--ink); cursor: pointer; font-size: 20px; }
+    .dialog-close:hover { border-color: var(--cyan); color: var(--cyan); }
+    .dialog-content { max-height: calc(min(92dvh,900px) - 65px); overflow-y: auto; overscroll-behavior: contain; scrollbar-color: #45494a #17191b; }
+    .story-hero { padding: 34px 34px 18px; background: radial-gradient(ellipse at 88% 30%,rgba(230,184,92,.09),transparent 40%); }
+    .story-hero h2 { margin: 10px 0 7px; font-size: clamp(30px,5vw,48px); line-height: 1; letter-spacing: -.05em; }
+    .story-meta { margin: 0; color: var(--muted); font-size: 11px; }
+    .story-score { margin: 0 34px 31px; padding: 19px 20px; border: 1px solid var(--line); background: linear-gradient(145deg,#202225,#17191b); }
+    .story-score-label { display: flex; justify-content: space-between; gap: 10px; color: #a7a7a5; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; }
+    .story-score-state { color: var(--gold); font-weight: 900; }
+    .scoreline { display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center; padding: 21px 0 18px; }
+    .score-team strong { display: block; font-size: clamp(15px,3vw,21px); line-height: 1.2; }
+    .score-team span { color: #969792; font-size: 8px; letter-spacing: .13em; }
+    .score-team:last-child { text-align: right; }
+    .score-number { color: var(--ink); font-size: clamp(25px,5vw,39px); font-weight: 950; letter-spacing: .025em; white-space: nowrap; }
+    .score-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .score-fact { padding: 11px 12px; background: rgba(0,0,0,.2); border: 1px solid rgba(255,255,255,.08); }
+    .score-fact span { display: block; color: #999b9a; font-size: 8px; letter-spacing: .14em; text-transform: uppercase; }
+    .score-fact strong { display: block; margin-top: 3px; font-size: 12px; }
+    .score-summary { padding-top: 13px; color: #b8b7b1; font-size: 11px; }
+    .story-section { padding: 0 34px 27px; }
+    .story-section-head { margin-bottom: 12px; }
+    .story-section-head span { color: var(--gold); font-size: 8px; font-weight: 900; letter-spacing: .17em; text-transform: uppercase; }
+    .story-section-head h3 { margin: 5px 0 2px; font-size: 21px; letter-spacing: -.035em; }
+    .story-section-head p { margin: 0; color: #a7a7a5; font-size: 10px; }
+    .photo-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; }
+    .photo-tile { min-height: 150px; margin: 0; position: relative; overflow: hidden; display: grid; place-items: center; text-align: center; border: 1px solid var(--line); background: radial-gradient(ellipse at 50% 28%,rgba(114,216,236,.1),transparent 44%),linear-gradient(145deg,#262a2d,#17191b); }
+    .photo-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .photo-placeholder { padding: 14px; position: relative; }
+    .photo-placeholder span { display: block; color: var(--cyan); font-size: 8px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+    .photo-placeholder strong { display: block; margin-top: 7px; font-size: 12px; }
+    .photo-placeholder small { display: block; max-width: 220px; margin-top: 4px; color: #a7a7a5; font-size: 9px; }
+    .photo-caption { position: absolute; z-index: 1; left: 9px; right: 9px; bottom: 8px; padding: 5px 7px; color: white; background: rgba(0,0,0,.55); text-align: left; font-size: 9px; }
+    .dialog-note { margin: 0 34px 28px; padding: 11px 13px; border-left: 2px solid var(--gold); color: #aaa9a3; background: rgba(255,255,255,.03); font-size: 9px; }
+    .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .65s ease,transform .65s cubic-bezier(.2,.7,.25,1); }
+    .js .reveal.is-visible { opacity: 1; transform: translateY(0); }
+    @keyframes orbit { to { transform: rotate(360deg); } }
+    @keyframes crest-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+    @media (max-width: 850px) {
+      .hero-grid { grid-template-columns: 1.1fr .8fr; gap: 25px; }
+      .crest-ring { width: min(280px,34vw); }
+      .about-grid { grid-template-columns: 1fr; gap: 23px; }
+      .team-track { grid-auto-columns: calc((100% - 22px)/2); gap: 18px; }
+    }
+    @media (max-width: 600px) {
+      :root { --header-h: 64px; }
+      .wrap { width: min(var(--max),calc(100% - 32px)); }
+      .brand { gap: 8px; font-size: 9px; letter-spacing: .09em; }
+      .brand img { width: 34px; height: 34px; }
+      .navlinks { gap: 15px; font-size: 10px; }
+      .navlinks a:first-child,.navlinks .nav-cta { display: none; }
+      .hero { min-height: auto; }
+      .hero-grid { grid-template-columns: 1fr; padding: 54px 0 68px; }
+      h1 { font-size: clamp(47px,13vw,70px); }
+      .hero-copy { font-size: 13px; }
+      .crest-wrap { margin-top: 20px; }
+      .crest-ring { width: min(230px,59vw); }
+      .crest-caption { bottom: -32px; }
+      .intro,.teams,.matches { padding: 62px 0 66px; }
+      .section-head { align-items: flex-start; flex-direction: column; gap: 13px; margin-bottom: 24px; }
+      .section-head h2 { font-size: clamp(30px,8vw,38px); }
+      .section-head p { font-size: 12px; }
+      .section-head.has-controls { position: relative; padding-right: 88px; }
+      .section-head.has-controls .slider-controls { position: absolute; right: 0; bottom: 0; }
+      .arrow { width: 37px; height: 37px; }
+      .team-track { grid-auto-columns: 84%; gap: 13px; padding-bottom: 14px; }
+      .team-card { min-height: 238px; padding: 20px; }
+      .player-track { grid-auto-columns: 78%; }
+      .player-card { min-height: 340px; height: 340px; padding: 0; }
+      .player-card .player-meta strong { font-size: 18px; }
+      .team-card h3 { margin-top: 34px; font-size: 21px; }
+      .slider-footer { align-items: flex-start; flex-wrap: wrap; }
+      .team-dots { order: -1; width: 100%; justify-content: flex-start; }
+      .match-toolbar { align-items: flex-start; flex-direction: column; }
+      .match-grid { grid-template-columns: 1fr; gap: 11px; }
+      .match-card { padding: 18px; }
+      .match-versus { margin: 21px 0 18px; }
+      .match-versus strong { font-size: 19px; }
+      .filter { padding: 8px 11px; font-size: 9px; }
+      .footer-inner { flex-direction: column; }
+      .story-hero { padding: 26px 18px 14px; }
+      .story-score { margin: 2px 18px 24px; padding: 15px; }
+      .story-section { padding: 0 18px 22px; }
+      .photo-grid { grid-template-columns: 1fr 1fr; }
+      .photo-tile { min-height: 122px; }
+      .photo-grid .photo-tile:last-child:nth-child(odd) { grid-column: 1/-1; }
+      .dialog-note { margin: 0 18px 20px; }
+      .player-photo-frame { min-height: 210px; height: auto; margin: 0 18px 22px; padding: 10px; }
+      .player-photo-frame img { max-height: 62vh; }
+      .player-dialog-content { grid-template-columns: 1fr; }
+      .player-dialog-content .player-photo-frame { position: relative; height: min(56vh,440px); min-height: 250px; padding: 14px; border-right: 0; border-bottom: 1px solid rgba(114,216,236,.24); }
+      .player-info-panel { padding: 0 7px 13px; }
+      .player-info-panel .story-hero { padding: 25px 13px 15px; }
+      .player-info-panel .story-section { padding: 8px 13px 17px; }
+      .scoreline { gap: 8px; padding: 18px 0 14px; }
+      .score-team strong { font-size: 14px; }
+      .score-facts { gap: 6px; }
+      .score-fact { padding: 9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      .js .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="edge-blur top" aria-hidden="true"></div>
+  <div class="edge-blur bottom" aria-hidden="true"></div>
+  <header class="topbar">
+    <nav class="nav wrap" aria-label="Main navigation">
+      <a class="brand" href="#home" aria-label="Warriors United Club home"><img src="warriors-united-logo.jpg" alt=""><span>WARRIORS UNITED CLUB</span></a>
+      <div class="navlinks">
+        <a href="#about">About</a><a href="#players">Players</a><a href="#matches">Matches</a><a class="nav-cta" href="#matches">Match centre&nbsp; ↗</a>
+      </div>
+    </nav>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  </header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="wrap hero-grid">
+        <div class="reveal">
+          <div class="eyebrow">One club · One spirit</div>
+          <h1>Stronger<br>as <span>one.</span></h1>
+          <p class="hero-copy">Welcome to Warriors United Club — a home for teamwork, commitment and the love of the game. One club, a proud group of players, and a community moving forward together.</p>
+          <div class="hero-actions"><a class="button button-primary" href="#players">Meet the players <span aria-hidden="true">↓</span></a><a class="button button-quiet" href="#about">Discover the club</a></div>
+        </div>
+        <div class="crest-wrap reveal" aria-label="Warriors United Club crest"><div class="crest-ring"><img src="warriors-united-logo.jpg" alt="Warriors United Club crest"></div><div class="crest-caption">Warriors United · United always</div></div>
+      </div>
+    </section>
+
+    <section class="intro wrap" id="about">
+      <div class="section-head reveal"><div><div class="eyebrow">Our club</div><h2>More than a team.</h2></div><p>A club built around belonging, effort and respect — where every player has a part to play.</p></div>
+      <div class="about-grid">
+        <div class="about-copy reveal"><p>Warriors United Club brings people together through sport. We believe great teams grow from trust, steady effort and looking out for one another, on and off the field.</p><p>Our players share one identity and one goal: keep learning, compete with heart, and make our community proud. There is room here for every supporter of the club spirit.</p></div>
+        <div class="values reveal" aria-label="Club values"><div class="value"><strong>Unity</strong><span>One badge, one community</span></div><div class="value"><strong>Respect</strong><span>For teammates and rivals</span></div><div class="value"><strong>Discipline</strong><span>Bring your best each day</span></div><div class="value"><strong>Heart</strong><span>Play with purpose</span></div></div>
+      </div>
+    </section>
+
+    <section class="teams players" id="players">
+      <div class="wrap">
+        <div class="section-head has-controls reveal"><div><div class="eyebrow">Meet the players</div><h2>One club. One roster.</h2></div><div class="slider-controls" aria-label="Player carousel controls"><button class="arrow" id="teamPrev" type="button" aria-label="Previous player">←</button><button class="arrow" id="teamNext" type="button" aria-label="Next player">→</button></div></div>
+        <div class="team-track player-track" id="teamTrack" tabindex="0" aria-label="Swipe, drag, or use arrow keys to browse player profiles"></div>
+        <div class="slider-footer"><span>Swipe, drag or tap an arrow to explore</span><div class="team-dots" id="teamDots" aria-label="Choose a player"></div><span class="roster-count">Player profiles</span></div>
+      </div>
+    </section>
+
+    <section class="matches" id="matches">
+      <div class="wrap">
+        <div class="section-head reveal"><div><div class="eyebrow">The matchday archive</div><h2>Every match.<br>Every memory.</h2></div><p>Two matches played within Warriors United, bringing our own players together.</p></div>
+        <div class="match-toolbar reveal"><div class="filters" role="group" aria-label="Match type"><span class="filter" aria-current="true">In-club matches</span></div><span class="match-count" id="matchCount"></span></div>
+        <div class="match-grid" id="matchGrid" aria-live="polite"></div>
+        <p class="data-hint">These two in-club match cards are placeholders. Replace the side names, dates, scores and photo filenames in <strong>matches-data.js</strong> with your real match details.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="wrap footer-inner"><span>© <span id="year"></span> Warriors United Club</span><a href="#home">Back to the top ↑</a></div></footer>
+
+  <dialog class="match-dialog" id="matchDialog" aria-labelledby="storyTitle">
+    <div class="dialog-top"><span class="dialog-brand">Warriors United · Matchday memories</span><button class="dialog-close" id="closeDialog" type="button" aria-label="Close match details">×</button></div>
+    <div class="dialog-content" id="dialogContent">
+      <section class="story-hero"><div class="eyebrow" id="storyType">Match story</div><h2 id="storyTitle">Match details</h2><p class="story-meta" id="storyMeta"></p></section>
+      <section class="story-score" aria-label="Match score summary"><div class="story-score-label"><span>Match score summary</span><span class="story-score-state" id="storyState">Result to add</span></div><div class="scoreline"><div class="score-team"><strong id="storyHome">Team 1</strong><span>HOME TEAM</span></div><div class="score-number" id="storyScore">— : —</div><div class="score-team"><strong id="storyAway">Team 2</strong><span>AWAY TEAM</span></div></div><div class="score-facts"><div class="score-fact"><span>Winning team</span><strong id="storyWinner">To be added</strong></div><div class="score-fact"><span>Runner-up</span><strong id="storyRunner">To be added</strong></div></div><div class="score-summary" id="storySummary"></div></section>
+      <section class="story-section"><div class="story-section-head"><span>Victory & celebration</span><h3 id="winnerHeading">Winning team</h3><p>Winning team photos and celebration moments.</p></div><div class="photo-grid" id="winnerGallery"></div></section>
+      <section class="story-section"><div class="story-section-head"><span>Respect for every team</span><h3 id="runnerHeading">Runner-up team</h3><p>Add a photo of the runner-up team.</p></div><div class="photo-grid" id="runnerGallery"></div></section>
+      <section class="story-section"><div class="story-section-head"><span>Matchday memories</span><h3>Moments to remember</h3><p>Team moments, celebrations and highlights from this game.</p></div><div class="photo-grid" id="memoryGallery"></div></section>
+      <p class="dialog-note">Add the real score, winning team, runner-up and team photo filenames in the match list data to fill in this story.</p>
+    </div>
+  </dialog>
+
+  <dialog class="match-dialog" id="playerDialog" aria-labelledby="profileName">
+    <div class="dialog-top"><span class="dialog-brand">Warriors United · Player profile</span><button class="dialog-close" id="closePlayerDialog" type="button" aria-label="Close player profile">×</button></div>
+    <div class="dialog-content player-dialog-content" id="playerDialogContent">
+      <figure class="player-photo-frame"><img id="profilePhoto" src="" alt="Full player photo"></figure>
+      <div class="player-info-panel">
+        <section class="story-hero"><div class="eyebrow">Warriors United player</div><h2 id="profileName">Player name</h2><p class="story-meta" id="profileRole"></p></section>
+        <section class="story-section"><div class="story-section-head"><span>Warriors United Club</span><h3>Player details</h3></div><div class="profile-detail-grid" id="profileStats"></div><p class="player-bio" id="profileBio"></p></section>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="players-data.js"></script>
+  <script src="matches-data.js"></script>
+  <script>
+    const teamTrack = document.getElementById('teamTrack');
+    const playerProfiles = window.playerProfiles || [];
+    const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
+    teamTrack.innerHTML = playerProfiles.map(player => `<button class="team-card player-card" data-player-id="${escapeHTML(player.id)}" type="button" aria-label="Open ${escapeHTML(player.name)} player profile">
+      <img class="player-portrait" src="${escapeHTML(player.photo)}" alt="Portrait of ${escapeHTML(player.name)}" loading="lazy">
+      <span class="player-shade" aria-hidden="true"></span>
+      <span class="team-card-top"><span class="team-mark">WU</span><span class="team-tag">Warriors United</span></span>
+      <span class="player-meta"><strong>${escapeHTML(player.name)}</strong><small>${escapeHTML(player.role || 'Club player')}</small><span class="player-open">OPEN PLAYER PROFILE&nbsp; ↗</span></span>
+    </button>`).join('');
+    const teamCards = [...teamTrack.querySelectorAll('.player-card')];
+    const teamDots = document.getElementById('teamDots');
+    const filters = [...document.querySelectorAll('.filter')];
+    const matchGrid = document.getElementById('matchGrid');
+    const matchDialog = document.getElementById('matchDialog');
+    let activeFilter = 'all';
+    let currentTeam = 0;
+    let dragStart = null;
+    let dragged = false;
+    let teamScrollFrame = 0;
+    let playerOpenPosition = null;
+    let matchOpenPosition = null;
+    let dialogCloseTimer = 0;
+    let blurTimer;
+    let scrollTicking = false;
+
+    function renderTeams() {
+      teamDots.innerHTML = teamCards.map((_, index) => `<button class="team-dot" type="button" aria-label="Show player ${index + 1}" aria-current="${index === currentTeam}"></button>`).join('');
+      [...teamDots.children].forEach((dot, index) => dot.addEventListener('click', () => goToPlayer(index)));
+      teamCards.forEach((card,index) => card.classList.toggle('is-current',index === currentTeam));
+    }
+    function updateTeamPosition() {
+      const trackLeft = teamTrack.getBoundingClientRect().left;
+      const nearest = teamCards.reduce((best, card, index) => Math.abs(card.getBoundingClientRect().left - trackLeft) < Math.abs(teamCards[best].getBoundingClientRect().left - trackLeft) ? index : best, 0);
+      if (nearest === currentTeam) return;
+      const previous = currentTeam;
+      currentTeam = nearest;
+      teamCards[previous]?.classList.remove('is-current');
+      teamCards[currentTeam]?.classList.add('is-current');
+      teamDots.children[previous]?.setAttribute('aria-current','false');
+      teamDots.children[currentTeam]?.setAttribute('aria-current','true');
+    }
+    function goToPlayer(index) {
+      const next = Math.max(0,Math.min(teamCards.length - 1,index));
+      const card = teamCards[next];
+      if (!card) return;
+      card.scrollIntoView({behavior:'smooth',block:'nearest',inline:'start'});
+    }
+    function moveTeam(direction) { goToPlayer(currentTeam + direction); }
+    document.getElementById('teamPrev').addEventListener('click', () => moveTeam(-1));
+    document.getElementById('teamNext').addEventListener('click', () => moveTeam(1));
+    teamTrack.addEventListener('scroll', () => { if (!teamScrollFrame) teamScrollFrame = requestAnimationFrame(() => { teamScrollFrame = 0; updateTeamPosition(); }); }, {passive:true});
+    teamTrack.addEventListener('keydown', event => { if (event.key === 'ArrowRight') { event.preventDefault(); moveTeam(1); } if (event.key === 'ArrowLeft') { event.preventDefault(); moveTeam(-1); } });
+    teamTrack.addEventListener('pointerdown', event => { if (event.pointerType !== 'mouse' || event.button !== 0) return; dragStart = {x:event.clientX,scroll:teamTrack.scrollLeft}; dragged = false; });
+    teamTrack.addEventListener('pointermove', event => { if (!dragStart) return; const delta = event.clientX - dragStart.x; if (Math.abs(delta) > 5) { if (!dragged) teamTrack.setPointerCapture(event.pointerId); dragged = true; teamTrack.classList.add('is-dragging'); teamTrack.scrollLeft = dragStart.scroll - delta; } });
+    const stopDrag = () => { dragStart = null; teamTrack.classList.remove('is-dragging'); if (dragged) setTimeout(() => { dragged = false; }, 0); };
+    teamTrack.addEventListener('pointerup', stopDrag);
+    teamTrack.addEventListener('pointercancel', stopDrag);
+    teamTrack.addEventListener('click', event => { if (dragged) { event.preventDefault(); event.stopPropagation(); } }, true);
+    renderTeams();
+
+    teamCards.forEach(card => {
+      card.addEventListener('pointermove', event => { if (event.pointerType !== 'mouse' || teamTrack.classList.contains('is-dragging')) return; const rect = card.getBoundingClientRect(); const x = (event.clientX - rect.left) / rect.width - .5; const y = (event.clientY - rect.top) / rect.height - .5; card.style.transform = `rotateY(${x * 3}deg) rotateX(${y * -3}deg) translateY(-2px)`; });
+      card.addEventListener('pointerleave',() => { card.style.transform = ''; });
+    });
+
+    const playerDialog = document.getElementById('playerDialog');
+    function openPlayer(id, sourceCard) {
+      const player = playerProfiles.find(item => item.id === id);
+      if (!player) return;
+      playerOpenPosition = { pageX:window.scrollX, pageY:window.scrollY, trackLeft:teamTrack.scrollLeft, sourceCard };
+      const photo = document.getElementById('profilePhoto');
+      photo.src = player.photo;
+      photo.alt = `Full photo of ${player.name}`;
+      setText('profileName',player.name);
+      setText('profileRole',player.role);
+      setText('profileBio',player.bio || 'Warriors United Club player profile.');
+      const details = [['Role',player.role]];
+      if (player.tournaments) details.push(['Tournaments',player.tournaments],['Wickets',player.wickets],['Economy',player.economy]);
+      document.getElementById('profileStats').innerHTML = details.map(([label,value]) => `<div class="profile-detail"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong></div>`).join('');
+      document.getElementById('playerDialogContent').scrollTop = 0;
+      playerDialog.showModal();
+      document.getElementById('closePlayerDialog').focus({preventScroll:true});
+    }
+    function animateDialogClose(dialog) {
+      if (!dialog.open || dialog.classList.contains('is-closing')) return;
+      dialog.classList.add('is-closing');
+      const delay = matchMedia('(prefers-reduced-motion: reduce)').matches ? 25 : 250;
+      dialogCloseTimer = setTimeout(() => { dialog.close(); dialog.classList.remove('is-closing'); },delay);
+    }
+    teamCards.forEach(card => card.addEventListener('click',() => { if (!dragged) openPlayer(card.dataset.playerId,card); }));
+    document.getElementById('closePlayerDialog').addEventListener('click',() => animateDialogClose(playerDialog));
+    playerDialog.addEventListener('click',event => { if (event.target === playerDialog) animateDialogClose(playerDialog); });
+    playerDialog.addEventListener('cancel',event => { event.preventDefault(); animateDialogClose(playerDialog); });
+    playerDialog.addEventListener('close',() => {
+      clearTimeout(dialogCloseTimer);
+      playerDialog.classList.remove('is-closing');
+      const origin = playerOpenPosition;
+      if (!origin) return;
+      requestAnimationFrame(() => {
+        if (origin.sourceCard?.isConnected) origin.sourceCard.focus({preventScroll:true});
+        teamTrack.scrollLeft = origin.trackLeft;
+        const oldScrollBehavior = document.documentElement.style.scrollBehavior;
+        document.documentElement.style.scrollBehavior = 'auto';
+        window.scrollTo(origin.pageX,origin.pageY);
+        document.documentElement.style.scrollBehavior = oldScrollBehavior;
+        playerOpenPosition = null;
+      });
+    });
+
+    function renderMatches(filter = activeFilter) {
+      activeFilter = filter;
+      const records = (window.matchStories || []).filter(match => filter === 'all' || match.kind === filter);
+      document.getElementById('matchCount').textContent = `${records.length} ${records.length === 1 ? 'match' : 'matches'}`;
+      matchGrid.innerHTML = records.map(match => {
+        const kind = 'In-club match';
+        const complete = Boolean(match.winner);
+        return `<button class="match-card" type="button" data-match-id="${match.id}" aria-label="Open Match ${match.number}: ${match.home} versus ${match.away}">
+          <span class="card-top"><span class="match-kind">${kind} · Match ${match.number}</span><span class="result-state">${complete ? `${match.winner} won` : 'Result to add'}</span></span>
+          <span class="match-versus"><strong>${match.home}</strong><span class="versus">VS</span><strong>${match.away}</strong></span>
+          <span class="match-foots"><span>${match.date}</span><span class="open-label">Open match story&nbsp; ↗</span></span>
+        </button>`;
+      }).join('');
+    matchGrid.querySelectorAll('.match-card').forEach(card => card.addEventListener('click', () => openMatch(card.dataset.matchId,card)));
+    }
+    filters.forEach(button => button.addEventListener('click', () => { filters.forEach(item => item.setAttribute('aria-pressed',String(item === button))); renderMatches(button.dataset.filter); }));
+
+    function setText(id, value) { document.getElementById(id).textContent = value; }
+    function makePhotoTile(photo, label, index) {
+      const source = typeof photo === 'string' ? photo : photo?.src;
+      const caption = typeof photo === 'object' ? photo.caption : '';
+      const tile = document.createElement('figure'); tile.className = 'photo-tile';
+      if (source) { const img = document.createElement('img'); img.src = source; img.alt = caption || label; tile.append(img); const cap = document.createElement('figcaption'); cap.className = 'photo-caption'; cap.textContent = caption || label; tile.append(cap); }
+      else { const placeholder = document.createElement('figcaption'); placeholder.className = 'photo-placeholder'; placeholder.innerHTML = `<span>${label} · ${String(index + 1).padStart(2,'0')}</span><strong>Add a team photo</strong><small>Put a photo in this folder and add its filename to matches-data.js.</small>`; tile.append(placeholder); }
+      return tile;
+    }
+    function fillGallery(id, photos, label, count) { const gallery = document.getElementById(id); gallery.replaceChildren(...(photos?.length ? photos : Array.from({length:count}, () => '')).map((photo,index) => makePhotoTile(photo,label,index))); }
+    function openMatch(id, sourceCard) {
+      const match = (window.matchStories || []).find(item => item.id === id);
+      if (!match) return;
+      matchOpenPosition = {pageX:window.scrollX,pageY:window.scrollY,sourceCard};
+      const type = 'Warriors United · In-club match';
+      const completed = Boolean(match.winner);
+      document.title = `Match ${match.number} · Warriors United Club`;
+      setText('storyType',type); setText('storyTitle',`Match ${match.number} · ${match.home} vs ${match.away}`);
+      setText('storyMeta',`${match.date} · ${match.venue}`); setText('storyState',completed ? `${match.winner} won` : 'Result to add');
+      setText('storyHome',match.home); setText('storyAway',match.away);
+      setText('storyScore',match.homeScore == null || match.awayScore == null ? '— : —' : `${match.homeScore} : ${match.awayScore}`);
+      setText('storyWinner',match.winner || 'To be added'); setText('storyRunner',match.runnerUp || 'To be added');
+      setText('storySummary',match.summary || 'Add a short score summary here, including the key moments and what made this match memorable.');
+      setText('winnerHeading',match.winner || 'Winning team'); setText('runnerHeading',match.runnerUp || 'Runner-up team');
+      fillGallery('winnerGallery',match.winnerPhotos,'Winning team celebration',2);
+      fillGallery('runnerGallery',match.runnerUpPhotos,'Runner-up team',1);
+      fillGallery('memoryGallery',match.memories,'Matchday memory',3);
+      document.getElementById('dialogContent').scrollTop = 0;
+      matchDialog.showModal();
+      document.getElementById('closeDialog').focus({preventScroll:true});
+    }
+    document.getElementById('closeDialog').addEventListener('click',() => animateDialogClose(matchDialog));
+    matchDialog.addEventListener('click',event => { if (event.target === matchDialog) animateDialogClose(matchDialog); });
+    matchDialog.addEventListener('cancel',event => { event.preventDefault(); animateDialogClose(matchDialog); });
+    matchDialog.addEventListener('close',() => {
+      clearTimeout(dialogCloseTimer);
+      matchDialog.classList.remove('is-closing');
+      document.title = 'Warriors United Club';
+      const origin = matchOpenPosition;
+      if (!origin) return;
+      requestAnimationFrame(() => {
+        if (origin.sourceCard?.isConnected) origin.sourceCard.focus({preventScroll:true});
+        const oldScrollBehavior = document.documentElement.style.scrollBehavior;
+        document.documentElement.style.scrollBehavior = 'auto';
+        window.scrollTo(origin.pageX,origin.pageY);
+        document.documentElement.style.scrollBehavior = oldScrollBehavior;
+        matchOpenPosition = null;
+      });
+    });
+    renderMatches();
+
+    const progress = document.getElementById('scrollProgress');
+    function onScroll() {
+      if (scrollTicking) return;
+      scrollTicking = true;
+      requestAnimationFrame(() => {
+        const total = document.documentElement.scrollHeight - innerHeight;
+        progress.style.width = `${total > 0 ? (scrollY / total) * 100 : 0}%`;
+        document.body.classList.add('is-scrolling'); clearTimeout(blurTimer); blurTimer = setTimeout(() => document.body.classList.remove('is-scrolling'),650);
+        scrollTicking = false;
+      });
+    }
+    addEventListener('scroll',onScroll,{passive:true});
+    const revealObserver = new IntersectionObserver(entries => entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); revealObserver.unobserve(entry.target); } }),{threshold:.12});
+    document.querySelectorAll('.reveal').forEach(element => revealObserver.observe(element));
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
